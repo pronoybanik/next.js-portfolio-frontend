@@ -1,187 +1,170 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import styles from "@/components/PortfolioDesign.module.css";
+import logo from "@/utils/logo.png";
 
-const NavBar = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+const navLinks = [
+  { href: "#home", label: "Home" },
+  { href: "#education", label: "Education" },
+  { href: "#experience", label: "Experience" },
+  { href: "#projects", label: "Works" },
+  { href: "#services", label: "Services" },
+  { href: "#skills", label: "Skills" },
+  { href: "#blog", label: "Blog" },
+  { href: "#contact", label: "Contact" },
+];
 
-  const navLinks = [
-    { href: "/", label: "Home" },
-    { href: "/#education", label: "Education" },
-    { href: "/#experience", label: "Experience" },
-    { href: "/#services", label: "Services" },
-    { href: "/#projects", label: "Projects" },
-    { href: "/#skills", label: "Skills" },
-  ];
 
-  // Handle scroll effect
+export default function NavBar() {
+  const pathname = usePathname();
+  const [activeSection, setActiveSection] = useState("home");
+  const selectedByClickRef = useRef(false);
+  const unlockSelectionTimeoutRef = useRef<number | null>(null);
+
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Lock body scroll when sidebar is open
-  useEffect(() => {
-    if (sidebarOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
+    if (pathname !== "/") {
+      return;
     }
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, [sidebarOpen]);
 
-  const closeSidebar = () => setSidebarOpen(false);
+    const sectionIds = navLinks.map(({ href }) => href.slice(1));
+    const updateFromHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (sectionIds.includes(hash)) {
+        setActiveSection(hash);
+      }
+    };
+
+    updateFromHash();
+    window.addEventListener("hashchange", updateFromHash);
+
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => Boolean(section));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSections = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((first, second) => first.boundingClientRect.top - second.boundingClientRect.top);
+
+        if (visibleSections[0]) {
+          if (!selectedByClickRef.current) {
+            setActiveSection(visibleSections[0].target.id);
+          }
+        }
+      },
+      { rootMargin: "-20% 0px -65% 0px", threshold: 0 },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+
+    return () => {
+      window.removeEventListener("hashchange", updateFromHash);
+      observer.disconnect();
+      if (unlockSelectionTimeoutRef.current) {
+        clearTimeout(unlockSelectionTimeoutRef.current);
+      }
+    };
+  }, [pathname]);
 
   return (
-    <>
-      {/* Main Navbar */}
-      <nav
-        className={`sticky top-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "bg-[#0f0f1e]/95 backdrop-blur-lg shadow-lg"
-            : "bg-[#0f0f1e]"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <Link href="/" className="flex-shrink-0">
-              <span className="text-2xl font-bold text-white">
-                Pronoy<span className="text-indigo-500">.</span>
+    <header className={`${styles.body} fixed inset-x-0 top-0 z-50 border-b border-[#343538]/60 bg-[#0d0e11]/80 backdrop-blur-xl`}>
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 md:px-10 lg:px-16">
+        <div className="flex shrink-0 items-center gap-4">
+          <Link href="#home" className="group flex items-center gap-2">
+            <Image
+              src={logo}
+              alt="PB Monogram Logo"
+              width={32}
+              height={32}
+              className="h-8 w-auto object-contain transition-transform group-hover:scale-105"
+            />
+            <span className="flex flex-col">
+              <span className={`${styles.display} text-lg font-bold tracking-tight text-white`}>
+                Pronoy Banik
               </span>
-            </Link>
-
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-8">
-              {navLinks.map((item, index) => (
-                <Link
-                  key={index}
-                  href={item.href}
-                  className={`text-sm font-medium transition-colors duration-200 ${
-                    item.label === "Home"
-                      ? "text-indigo-500"
-                      : "text-gray-400 hover:text-white"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-
-            {/* Desktop CTA Button */}
-            <div className="hidden lg:block">
-              <Link
-                href="/#contact"
-                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors duration-200"
-              >
-                Let&apos;s Talk
-              </Link>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 text-gray-400 hover:text-white transition-colors"
-              aria-label="Open menu"
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 z-[998] lg:hidden"
-          onClick={closeSidebar}
-        />
-      )}
-
-      {/* Mobile Sidebar */}
-      <div
-        className={`fixed top-0 left-0 h-full w-72 bg-[#0f0f1e] z-[999] transform transition-transform duration-300 ease-in-out lg:hidden ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        {/* Sidebar Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-800">
-          <Link href="/" onClick={closeSidebar}>
-            <span className="text-2xl font-bold text-white">
-              Pronoy<span className="text-indigo-500">.</span>
+              <span className={`${styles.mono} text-[10px] uppercase tracking-[0.08em] text-[#c5c9b0]`}>
+                Full-Stack Architect
+              </span>
             </span>
           </Link>
-          <button
-            onClick={closeSidebar}
-            className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors"
-            aria-label="Close menu"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
+          <div className="hidden items-center gap-2 rounded-full border border-[#c8f252]/30 bg-[#c8f252]/10 px-3 py-1 xl:flex">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#c8f252]" />
+            <span className={`${styles.mono} text-[10px] font-semibold uppercase tracking-wider text-[#c8f252]`}>
+              Available for work
+            </span>
+          </div>
         </div>
 
-        {/* Sidebar Navigation */}
-        <nav className="flex-1 px-4 py-6">
-          {navLinks.map((item, index) => (
-            <Link
-              key={index}
-              href={item.href}
-              onClick={closeSidebar}
-              className={`block px-4 py-3 mb-1 text-base rounded-lg transition-colors ${
-                item.label === "Home"
-                  ? "text-indigo-500 font-semibold bg-indigo-500/10"
-                  : "text-gray-400 hover:text-white hover:bg-gray-800/50"
+        <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex">
+          {navLinks.map((item) => {
+            const isHome = pathname === "/";
+            const isWorksPage = pathname === "/all-product";
+            const isActive = isWorksPage
+              ? item.label === "Works"
+              : isHome && activeSection === item.href.slice(1);
+            const href =
+              item.label === "Home"
+                ? isHome
+                  ? item.href
+                  : "/"
+                : item.label === "Works"
+                  ? isHome
+                    ? item.href
+                    : "/all-product"
+                  : isHome
+                    ? item.href
+                    : `/${item.href}`;
+
+            return (
+              <Link
+                key={item.label}
+                href={href}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => {
+                  if (isHome) {
+                    const nextSection = item.href.slice(1);
+                    selectedByClickRef.current = true;
+                    setActiveSection(nextSection);
+                    if (unlockSelectionTimeoutRef.current) {
+                      clearTimeout(unlockSelectionTimeoutRef.current);
+                    }
+                    unlockSelectionTimeoutRef.current = window.setTimeout(() => {
+                      selectedByClickRef.current = false;
+                    }, 1000);
+                  }
+                }}
+                className={`relative py-1 text-sm transition-colors after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#c8f252] after:transition-transform ${
+                isActive
+                  ? "font-semibold text-[#c8f252] after:scale-x-100"
+                  : "text-[#c5c9b0] after:scale-x-0 hover:text-white hover:after:scale-x-100"
               }`}
-            >
-              {item.label}
-            </Link>
-          ))}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Sidebar Footer */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-800">
+        <div className="flex shrink-0 items-center gap-2">
           <Link
-            href="/#contact"
-            onClick={closeSidebar}
-            className="block w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white text-center rounded-lg font-medium transition-colors"
+            href="#contact"
+            className="group inline-flex items-center justify-center rounded-full bg-[#c8f252] px-4 py-2.5 text-sm font-semibold text-[#546d00] shadow-[0_0_20px_rgba(200,242,82,0.25)] transition-all hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(200,242,82,0.45)] sm:px-5"
           >
-            Let&apos;s Talk
+            <span className="flex items-center gap-1.5">
+              Let&apos;s Talk
+              <span className="text-sm transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                ↗
+              </span>
+            </span>
           </Link>
+     
         </div>
       </div>
-    </>
+    </header>
   );
-};
-
-export default NavBar;
+}

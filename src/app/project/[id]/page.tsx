@@ -2,85 +2,40 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useParams } from "next/navigation";
-import { TProject } from "@/app/types/projectType";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { useParams } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  CalendarDays,
+  Code2,
+  ExternalLink,
+  FolderKanban,
+  Github,
+  Layers3,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { TProject } from "@/app/types/projectType";
 import LoadingPage from "@/app/loading";
-
-const heroVariants = {
-  hidden: { opacity: 0, y: -40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 60, damping: 18 },
-  },
-} as const;
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 40, scale: 0.97 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: "spring", stiffness: 80, delay: 0.15 },
-  },
-} as const;
-
-const contentVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 60, delay: 0.25 },
-  },
-} as const;
+import styles from "@/components/PortfolioDesign.module.css";
 
 const ProjectDetails = () => {
-  const params = useParams();
+  const { id } = useParams<{ id: string }>();
   const [project, setProject] = useState<TProject | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  const scrollToBottom = () => {
-    if (!containerRef.current) return;
-    const container = containerRef.current;
-    const image = container.querySelector("img");
-
-    if (!image) return;
-
-    const distanceToScroll = image.clientHeight - container.clientHeight;
-    let scrollStep = 0;
-    const scrollInterval = 5;
-
-    intervalRef.current = setInterval(() => {
-      if (scrollStep >= distanceToScroll) {
-        clearInterval(intervalRef.current as NodeJS.Timeout);
-        return;
-      }
-      scrollStep += scrollInterval;
-      container.scrollTo(0, scrollStep);
-    }, 15);
-  };
-
-  const resetScroll = () => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-    containerRef.current?.scrollTo(0, 0);
-  };
+  const previewRef = useRef<HTMLDivElement>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (!params?.id) return;
+    if (!id) return;
 
     const fetchProject = async () => {
       try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/project/${params.id}`
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/project/${id}`,
         );
-        const data = await res.json();
+        const data = await response.json();
         setProject(data?.data || null);
       } catch (error) {
         console.error("Error fetching project details:", error);
@@ -90,274 +45,446 @@ const ProjectDetails = () => {
     };
 
     fetchProject();
-  }, [params?.id]);
+  }, [id]);
 
-  if (loading) {
-    return (
-      <LoadingPage />
-    );
-  }
+  useEffect(
+    () => () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    },
+    [],
+  );
+
+  const scrollPreview = () => {
+    const container = previewRef.current;
+    const image = container?.querySelector("img");
+    if (!container || !image) return;
+
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    let scrollPosition = 0;
+    intervalRef.current = setInterval(() => {
+      const maxScroll = image.clientHeight - container.clientHeight;
+      if (scrollPosition >= maxScroll) {
+        if (intervalRef.current) clearInterval(intervalRef.current);
+        return;
+      }
+      scrollPosition += 5;
+      container.scrollTo({ top: scrollPosition });
+    }, 15);
+  };
+
+  const resetPreview = () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    previewRef.current?.scrollTo({ top: 0 });
+  };
+
+  if (loading) return <LoadingPage />;
 
   if (!project) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
-        <div className="text-center space-y-4">
-          <div className="w-20 h-20 mx-auto bg-gradient-to-br from-purple-500/20 to-indigo-500/20 rounded-full flex items-center justify-center backdrop-blur-sm border border-purple-500/30">
-            <svg className="w-10 h-10 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+      <main className={`${styles.body} flex min-h-[70vh] items-center justify-center bg-[#0d0e11] px-5 pt-20 text-[#e3e2e6]`}>
+        <div className="max-w-lg rounded-2xl border border-[#343538] bg-[#1b1b1f] p-8 text-center sm:p-12">
+          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[#c8f252]/10 text-[#c8f252]">
+            <FolderKanban aria-hidden="true" size={26} />
           </div>
-          <h2 className="text-2xl font-bold text-white">Project not found</h2>
-          <p className="text-gray-400">The project you&pros;re looking for doesn&p;t exist</p>
-          <Link href="/" className="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl hover:from-purple-500 hover:to-indigo-500 transition-all duration-300 font-semibold">
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-            </svg>
-            Return to Home
+          <h1 className={`${styles.display} text-2xl font-bold text-white`}>
+            Project not found
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-[#c5c9b0]">
+            The project you&apos;re looking for doesn&apos;t exist or is no longer
+            available.
+          </p>
+          <Link
+            href="/all-product"
+            className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#c8f252] px-5 py-3 text-sm font-semibold text-[#283500] transition hover:brightness-110"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to all projects
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
+  const summary = project.content?.replace(/\s+/g, " ").trim() || "";
+  const heroSummary =
+    summary.length > 220
+      ? `${summary.slice(0, 220).replace(/\s+\S*$/, "")}…`
+      : summary;
+  const contentParagraphs =
+    project.content
+      ?.split(/\n+/)
+      .map((paragraph) => paragraph.trim())
+      .filter(Boolean) || [];
+  const sourceLinks: {
+    label: string;
+    href: string;
+    icon: LucideIcon;
+    description: string;
+  }[] = [];
+  if (project.frontEndGitLink) {
+    sourceLinks.push({
+      label: "Frontend source",
+      href: project.frontEndGitLink,
+      icon: Code2,
+      description: "Explore the client-side implementation and interface.",
+    });
+  }
+  if (project.backEndGitLink) {
+    sourceLinks.push({
+      label: "Backend source",
+      href: project.backEndGitLink,
+      icon: Github,
+      description: "Explore the server-side implementation and services.",
+    });
+  }
+  const createdDate = new Date(project.createdAt);
+  const createdLabel = Number.isNaN(createdDate.getTime())
+    ? "Not specified"
+    : new Intl.DateTimeFormat("en", {
+        month: "short",
+        year: "numeric",
+      }).format(createdDate);
+  const repositoryCount = sourceLinks.length;
+  const repositoryLabel =
+    repositoryCount === 1 ? "1 repository" : `${repositoryCount} repositories`;
+
   return (
-    <section className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
-      {/* Animated Background Orbs */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-      </div>
+    <main className={`${styles.body} overflow-hidden bg-[#0d0e11] pt-20 text-[#e3e2e6]`}>
+      <div className="relative isolate">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 right-[12%] -z-10 h-96 w-96 rounded-full bg-[#c8f252]/[0.07] blur-[140px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[32rem] -left-40 -z-10 h-80 w-80 rounded-full bg-[#c8f252]/[0.04] blur-[120px]"
+        />
 
-      {/* Hero Banner */}
-      <motion.div
-        className="relative h-64 md:h-80 flex items-center justify-center overflow-hidden"
-        initial="hidden"
-        animate="visible"
-        variants={heroVariants}
-      >
-        <div className="absolute inset-0">
-          <Image
-            src="https://images.pexels.com/photos/1320916/pexels-photo-1320916.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1"
-            alt="Banner"
-            layout="fill"
-            objectFit="cover"
-            className="opacity-20"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-gray-950/50 via-purple-950/30 to-gray-900"></div>
-        </div>
-        <div className="relative z-10 text-center px-4 space-y-4">
-          <div className="inline-block mb-3">
-            <span className="text-xs font-semibold tracking-wider text-purple-400 uppercase bg-purple-500/10 px-4 py-2 rounded-full border border-purple-500/30 backdrop-blur-sm">
-              Project Details
-            </span>
-          </div>
-          <h1 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-indigo-400 to-blue-400">
-            {project.title}
-          </h1>
-          <div className="flex items-center justify-center gap-3 text-sm">
+        <section className="mx-auto max-w-7xl px-5 pb-16 pt-10 md:px-10 md:pb-24 lg:px-16 lg:pt-14">
+          <div className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <Link
-              href="/"
-              className="text-gray-400 hover:text-purple-400 flex items-center gap-1 transition-colors duration-300"
+              href="/all-product"
+              className={`${styles.mono} group inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[#c5c9b0] transition-colors hover:text-[#c8f252]`}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-              </svg>
-              Home
+              <ArrowLeft
+                size={15}
+                aria-hidden="true"
+                className="transition-transform group-hover:-translate-x-1"
+              />
+              Back to all projects
             </Link>
-            <span className="text-gray-600">•</span>
-            <span className="text-gray-300">{project.title}</span>
+            <div className={`${styles.mono} flex flex-wrap items-center gap-2 text-xs text-[#8e937d]`}>
+              <Link href="/all-product" className="transition-colors hover:text-white">
+                Works
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span>{project.category || "Project"}</span>
+              <span aria-hidden="true">/</span>
+              <span className="text-[#c8f252]">{project.title}</span>
+            </div>
           </div>
-        </div>
-      </motion.div>
 
-      {/* Project Content */}
-      <motion.div
-        className="relative container mx-auto px-4 py-12 z-10"
-        initial="hidden"
-        animate="visible"
-        variants={cardVariants}
-      >
-        <div className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl shadow-2xl shadow-purple-900/20 overflow-hidden border border-gray-700/50">
-          {/* Project Title */}
-          <div className="bg-gradient-to-r from-purple-600/20 to-indigo-600/20 backdrop-blur-sm py-6 px-6 border-b border-gray-700/50">
-            <h2 className="text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-indigo-400 uppercase tracking-wider">
+          <div className="max-w-5xl">
+            <div className={`${styles.mono} mb-5 inline-flex items-center gap-2.5 rounded-full bg-[#292a2d] px-3.5 py-1.5 text-[11px] uppercase tracking-wider text-[#c8f252]`}>
+              <span className="h-2 w-2 rounded-full bg-[#c8f252]" />
+              Project case study
+            </div>
+            <h1 className={`${styles.display} max-w-4xl text-4xl font-extrabold leading-tight tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl`}>
               {project.title}
-            </h2>
+            </h1>
+            {heroSummary && (
+              <p className="mt-5 max-w-3xl text-base leading-7 text-[#c5c9b0] sm:text-lg sm:leading-8">
+                {heroSummary}
+              </p>
+            )}
           </div>
 
-          {/* Project Image and Quick Info */}
-          <div className="md:flex">
-            <motion.div
-              className="md:w-2/3 p-6"
-              initial="hidden"
-              animate="visible"
-              variants={contentVariants}
-            >
-              <div
-                ref={containerRef}
-                onMouseEnter={scrollToBottom}
-                onMouseLeave={resetScroll}
-                className="relative h-64 md:h-80 overflow-hidden rounded-xl shadow-lg border border-gray-700/50 group"
-              >
-                <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 via-transparent to-transparent z-10 pointer-events-none"></div>
-                <Image
-                  src={project.image || "/fallback-image.jpg"}
-                  layout="fill"
-                  objectFit="cover"
-                  alt={project.title || "Project Image"}
-                  className="transition-transform group-hover:scale-105 duration-700"
-                />
-              </div>
-            </motion.div>
-            <motion.div
-              className="md:w-1/3 p-6 flex flex-col justify-between"
-              initial="hidden"
-              animate="visible"
-              variants={contentVariants}
-            >
-              <div>
-                <h3 className="text-xl font-semibold text-white mb-3 flex items-center gap-2">
-                  <div className="w-1 h-6 bg-gradient-to-b from-purple-500 to-indigo-500 rounded-full"></div>
-                  About This Project
-                </h3>
-                <div className="bg-gradient-to-br from-purple-500/10 to-indigo-500/10 rounded-lg p-3 mb-4 border border-purple-500/20">
-                  <p className="text-gray-400 text-sm">
-                    Category
-                  </p>
-                  <p className="text-purple-300 font-medium">{project.category}</p>
-                </div>
-                <div className="border-t border-gray-700/50 my-4 pt-4">
-                  <h4 className="text-gray-300 font-medium mb-3 flex items-center gap-2">
-                    <svg className="w-4 h-4 text-purple-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" clipRule="evenodd" />
-                    </svg>
-                    Project Links
-                  </h4>
-                  <div className="space-y-2">
-                    {project.frontEndGitLink && (
-                      <a
-                        href={project.frontEndGitLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-gray-400 hover:text-purple-400 bg-gray-800/30 hover:bg-purple-500/10 px-3 py-2 rounded-lg transition-all duration-300 border border-gray-700/30 hover:border-purple-500/30 group"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 group-hover:scale-110 transition-transform"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                        <span className="text-sm">Frontend Code</span>
-                      </a>
-                    )}
-                    {project.backEndGitLink && (
-                      <a
-                        href={project.backEndGitLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-gray-400 hover:text-indigo-400 bg-gray-800/30 hover:bg-indigo-500/10 px-3 py-2 rounded-lg transition-all duration-300 border border-gray-700/30 hover:border-indigo-500/30 group"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 group-hover:scale-110 transition-transform"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm3.293 1.293a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 01-1.414-1.414L7.586 10 5.293 7.707a1 1 0 010-1.414zM11 12a1 1 0 100-2h-1a1 1 0 100 2h1z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                        <span className="text-sm">Backend Code</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
+          <div className="mt-10 grid grid-cols-2 gap-5 rounded-2xl bg-[#1b1b1f]/90 p-5 sm:grid-cols-3 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-6">
+            <div className="flex flex-col gap-1 lg:col-span-3">
+              <span className={`${styles.mono} text-[10px] uppercase tracking-wider text-[#8e937d]`}>
+                Category
+              </span>
+              <span className={`${styles.display} font-semibold text-white`}>
+                {project.category || "Independent project"}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 lg:col-span-2">
+              <span className={`${styles.mono} text-[10px] uppercase tracking-wider text-[#8e937d]`}>
+                Started
+              </span>
+              <span className={`${styles.display} font-semibold text-white`}>
+                {createdLabel}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 lg:col-span-2">
+              <span className={`${styles.mono} text-[10px] uppercase tracking-wider text-[#8e937d]`}>
+                Source code
+              </span>
+              <span className={`${styles.display} font-semibold text-white`}>
+                {repositoryCount > 0 ? repositoryLabel : "Not linked"}
+              </span>
+            </div>
+            <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 lg:col-span-5 lg:justify-end">
               {project.liveLink && (
-                <div className="mt-6">
+                <a
+                  href={project.liveLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#c8f252] px-4 py-2.5 text-xs font-semibold text-[#283500] shadow-[0_0_20px_rgba(200,242,82,0.2)] transition hover:scale-[1.02] hover:shadow-[0_0_28px_rgba(200,242,82,0.4)]"
+                >
+                  Visit live site
+                  <ArrowUpRight
+                    size={15}
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+              )}
+              {sourceLinks.map(({ label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#292a2d] px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#343538]"
+                >
+                  {label === "Frontend source" ? "Frontend code" : "Backend code"}
+                  <ExternalLink size={13} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {project.image && (
+            <figure className="group mt-8 overflow-hidden rounded-2xl bg-[#1f1f23] p-3 shadow-2xl sm:p-5">
+              <div className="mb-3 flex items-center justify-between border-b border-[#343538] px-1 pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#44464b]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#44464b]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#44464b]" />
+                  <span className={`${styles.mono} ml-2 truncate text-[10px] text-[#8e937d] sm:ml-4 sm:text-xs`}>
+                    {project.title}
+                  </span>
+                </div>
+                {project.liveLink && (
                   <a
                     href={project.liveLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl hover:from-purple-500 hover:to-indigo-500 transition-all duration-300 font-semibold shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:scale-105 group"
+                    aria-label={`Open ${project.title} in a new tab`}
+                    className="text-[#8e937d] transition-colors hover:text-[#c8f252]"
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5 group-hover:scale-110 transition-transform"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    Live Preview
+                    <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
-                </div>
-              )}
-            </motion.div>
+                )}
+              </div>
+              <div
+                ref={previewRef}
+                onMouseEnter={scrollPreview}
+                onMouseLeave={resetPreview}
+                className="h-[min(68vw,680px)] min-h-[280px] overflow-y-auto rounded-xl bg-[#0d0e11] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                <Image
+                  src={project.image}
+                  alt={`${project.title} project preview`}
+                  width={1600}
+                  height={1000}
+                  priority
+                  className="block h-auto w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.005]"
+                  sizes="(max-width: 1280px) 100vw, 1152px"
+                />
+              </div>
+            </figure>
+          )}
+        </section>
+      </div>
+
+      <section className="w-full bg-[#1b1b1f] py-16 sm:py-24">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 px-5 md:px-10 lg:grid-cols-12 lg:gap-16 lg:px-16">
+          <div className="flex flex-col gap-5 lg:col-span-7">
+            <span className={`${styles.mono} text-[11px] uppercase tracking-[0.18em] text-[#c8f252]`}>
+              [01 // PROJECT OVERVIEW]
+            </span>
+            <h2 className={`${styles.display} text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl`}>
+              A closer look at {project.title}
+            </h2>
+            {contentParagraphs.length > 0 ? (
+              <div className="flex flex-col gap-4 text-sm leading-7 text-[#c5c9b0] sm:text-[15px]">
+                {contentParagraphs.map((paragraph, index) => (
+                  <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm leading-7 text-[#c5c9b0]">
+                More details about this project will be added soon.
+              </p>
+            )}
           </div>
 
-          {/* Project Description */}
-          <motion.div
-            className="p-6 border-t border-gray-700/50"
-            initial="hidden"
-            animate="visible"
-            variants={contentVariants}
-          >
-            <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-              <div className="w-1 h-6 bg-gradient-to-b from-purple-500 to-indigo-500 rounded-full"></div>
-              Project Description
-            </h3>
-            <div className="prose max-w-none">
-              <p className="leading-relaxed text-gray-400">{project.content}</p>
+          <aside className="lg:col-span-5">
+            <span className={`${styles.mono} text-[11px] uppercase tracking-[0.18em] text-[#c8f252]`}>
+              [PROJECT SNAPSHOT]
+            </span>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="flex min-h-36 flex-col gap-3 rounded-xl bg-[#1f1f23] p-5">
+                <FolderKanban size={18} className="text-[#c8f252]" aria-hidden="true" />
+                <span className={`${styles.mono} text-[10px] uppercase tracking-wider text-[#8e937d]`}>
+                  Category
+                </span>
+                <span className={`${styles.display} text-xl font-bold text-white`}>
+                  {project.category || "Project"}
+                </span>
+              </div>
+              <div className="flex min-h-36 flex-col gap-3 rounded-xl bg-[#1f1f23] p-5">
+                <CalendarDays size={18} className="text-[#c8f252]" aria-hidden="true" />
+                <span className={`${styles.mono} text-[10px] uppercase tracking-wider text-[#8e937d]`}>
+                  Created
+                </span>
+                <span className={`${styles.display} text-xl font-bold text-white`}>
+                  {createdLabel}
+                </span>
+              </div>
+              <div className="col-span-2 rounded-xl bg-[#1f1f23] p-5 sm:p-6">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#c8f252]/10 text-[#c8f252]">
+                    <Layers3 size={19} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <span className={`${styles.mono} block text-[10px] uppercase tracking-wider text-[#8e937d]`}>
+                      Project resources
+                    </span>
+                    <span className={`${styles.display} font-semibold text-white`}>
+                      {project.liveLink ? "Live preview available" : "Preview link not provided"}
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-5 h-px bg-[#343538]" />
+                <div className="mt-4 flex items-center justify-between text-xs text-[#c5c9b0]">
+                  <span>Source code</span>
+                  <span className={`${styles.mono} text-[#c8f252]`}>
+                    {repositoryCount > 0 ? repositoryLabel : "Not linked"}
+                  </span>
+                </div>
+              </div>
             </div>
-          </motion.div>
+          </aside>
         </div>
+      </section>
 
-        {/* Back to Projects */}
-        <motion.div
-          className="mt-8 text-center"
-          initial="hidden"
-          animate="visible"
-          variants={contentVariants}
-        >
-          <Link
-            href="/all-product"
-            className="inline-flex items-center gap-2 text-purple-400 hover:text-purple-300 bg-gray-800/50 hover:bg-gray-800/80 px-6 py-3 rounded-xl backdrop-blur-sm border border-gray-700/50 hover:border-purple-500/50 transition-all duration-300 group"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5 group-hover:-translate-x-1 transition-transform"
-              viewBox="0 0 20 20"
-              fill="currentColor"
+      <section className="mx-auto max-w-7xl px-5 py-16 md:px-10 sm:py-24 lg:px-16">
+        <div className="mb-9 max-w-2xl">
+          <span className={`${styles.mono} text-[11px] uppercase tracking-[0.18em] text-[#c8f252]`}>
+            [02 // PROJECT RESOURCES]
+          </span>
+          <h2 className={`${styles.display} mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl`}>
+            Built to be explored
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-[#c5c9b0]">
+            Visit the live experience or explore the available source code.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {project.liveLink && (
+            <a
+              href={project.liveLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex min-h-52 flex-col justify-between rounded-xl bg-[#1f1f23] p-6 transition-colors hover:bg-[#292a2d]"
             >
-              <path
-                fillRule="evenodd"
-                d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
-                clipRule="evenodd"
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#343538] text-[#c8f252] transition-transform group-hover:scale-105">
+                <ExternalLink size={20} aria-hidden="true" />
+              </div>
+              <div>
+                <span className={`${styles.mono} text-[10px] uppercase tracking-wider text-[#8e937d]`}>
+                  Live experience
+                </span>
+                <h3 className={`${styles.display} mt-1 text-xl font-bold text-white`}>
+                  Visit the project
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-[#c5c9b0]">
+                  Open the live project in a new tab.
+                </p>
+              </div>
+            </a>
+          )}
+          {sourceLinks.map(({ label, href, icon: Icon, description }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex min-h-52 flex-col justify-between rounded-xl bg-[#1f1f23] p-6 transition-colors hover:bg-[#292a2d]"
+            >
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#343538] text-[#c8f252] transition-transform group-hover:scale-105">
+                <Icon size={20} aria-hidden="true" />
+              </div>
+              <div>
+                <span className={`${styles.mono} text-[10px] uppercase tracking-wider text-[#8e937d]`}>
+                  Source code
+                </span>
+                <h3 className={`${styles.display} mt-1 text-xl font-bold text-white`}>
+                  {label}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-[#c5c9b0]">
+                  {description}
+                </p>
+              </div>
+            </a>
+          ))}
+          {!project.liveLink && sourceLinks.length === 0 && (
+            <div className="rounded-xl border border-dashed border-[#44464b] bg-[#1b1b1f] p-6 text-sm leading-6 text-[#c5c9b0] md:col-span-2 lg:col-span-3">
+              No external project links have been added yet.
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section
+        id="contact"
+        className="border-t border-[#343538]/60 bg-[#0d0e11] py-16 sm:py-20"
+      >
+        <div className="mx-auto max-w-7xl px-5 md:px-10 lg:px-16">
+          <div className="flex flex-col items-center justify-between gap-8 rounded-2xl bg-[#1f1f23] p-7 sm:p-10 md:flex-row">
+            <div className="max-w-xl text-center md:text-left">
+              <span className={`${styles.mono} text-[11px] uppercase tracking-[0.18em] text-[#c8f252]`}>
+                [LET&apos;S BUILD SOMETHING]
+              </span>
+              <h2 className={`${styles.display} mt-3 text-2xl font-bold text-white sm:text-3xl`}>
+                Have a project in mind?
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-[#c5c9b0]">
+                Let&apos;s turn your next idea into a thoughtful digital
+                experience.
+              </p>
+            </div>
+            <Link
+              href="/#contact"
+              className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-[#c8f252] px-6 py-3 text-sm font-semibold text-[#283500] shadow-[0_0_20px_rgba(200,242,82,0.2)] transition hover:scale-[1.03] hover:shadow-[0_0_30px_rgba(200,242,82,0.4)]"
+            >
+              Start a conversation
+              <ArrowRight
+                size={16}
+                aria-hidden="true"
+                className="transition-transform group-hover:translate-x-1"
               />
-            </svg>
-            Back to All Projects
-          </Link>
-        </motion.div>
-      </motion.div>
-    </section>
+            </Link>
+          </div>
+          <div className="mt-10 flex justify-center">
+            <Link
+              href="/all-product"
+              className={`${styles.mono} group inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[#c5c9b0] transition-colors hover:text-[#c8f252]`}
+            >
+              <ArrowLeft
+                size={15}
+                aria-hidden="true"
+                className="transition-transform group-hover:-translate-x-1"
+              />
+              View all projects
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 };
 

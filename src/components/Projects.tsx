@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import HomeProject from "./HomeProject";
+import { TProject } from "@/app/types/projectType";
 
-type Project = Parameters<typeof HomeProject>[0]["projects"][number];
+type Project = TProject;
 
 let projectsRequest: Promise<Project[]> | null = null;
 
@@ -45,37 +46,14 @@ const Projects = ({ id }: { id: string }) => {
     };
   }, []);
 
-  if (projects === null && !hasError) {
-    return (
-      <div className="py-24 px-4 text-center bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 min-h-[50vh]">
-        <p className="text-gray-500">Loading projects...</p>
-      </div>
-    );
-  }
-
-  if (hasError) {
-    return (
-      <div className="py-24 px-4 text-center bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 min-h-[50vh] flex items-center justify-center">
-        <div>
-          <h2 className="text-2xl font-semibold mb-4 text-red-400">Failed to load projects</h2>
-          <p className="text-gray-500">An unexpected error occurred while fetching projects. Try again later.</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!projects || projects.length === 0) {
-    return (
-      <div className="py-24 px-4 text-center bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 min-h-[50vh] flex items-center justify-center">
-        <div>
-          <h2 className="text-2xl font-semibold mb-4 text-gray-300">No projects found</h2>
-          <p className="text-gray-500">There are currently no projects to display. Please check back later.</p>
-        </div>
-      </div>
-    );
-  }
-
-  return <HomeProject projects={projects} loadId={id} loading={false} />;
+  return (
+    <HomeProject
+      projects={projects ?? undefined}
+      loadId={id}
+      loading={projects === null && !hasError}
+      error={hasError}
+    />
+  );
 };
 
 export default Projects;

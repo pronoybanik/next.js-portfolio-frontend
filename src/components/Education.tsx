@@ -1,144 +1,118 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
-import SectionHeader from "@/shared/SectionHeader";
-import { defaultPortfolioSettings, EducationItem, PortfolioSettings } from "@/types/portfolio";
+import { GraduationCap, History } from "lucide-react";
+import {
+  defaultPortfolioSettings,
+  EducationItem,
+  PortfolioSettings,
+} from "@/types/portfolio";
+import styles from "@/components/PortfolioDesign.module.css";
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-      delayChildren: 0.3,
-    },
-  },
+type EducationProps = {
+  id: string;
+  data?: EducationItem[];
+  variant?: PortfolioSettings["sectionStyles"]["education"];
 };
 
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 20, scale: 0.98 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: "spring", stiffness: 100, damping: 10 },
-  },
-  hover: { y: -5, boxShadow: "0 10px 25px -5px rgba(79, 70, 229, 0.2)" },
-};
+const focusAreas = [
+  ["Distributed Systems", "Data Structures & Algo", "OS & Compilers"],
+  ["Distinction Honors", "Computer Hardware", "Networking Protocols"],
+];
 
-const headerVariants: Variants = {
-  hidden: { opacity: 0, y: -20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 100, damping: 10 },
-  },
-};
+const Education = ({ id, data }: EducationProps) => {
+  console.log(data);
 
-const Education = ({ id, data, variant }: { id: string; data?: EducationItem[]; variant?: PortfolioSettings["sectionStyles"]["education"] }) => {
-  const educationData = data?.length ? data : defaultPortfolioSettings.education;
-  const currentVariant = variant ?? defaultPortfolioSettings.sectionStyles.education;
-
-  const renderEducation = () => {
-    if (currentVariant === "cards") {
-      return (
-        <div className="grid md:grid-cols-2 gap-6">
-          {educationData.map((edu, index) => (
-            <motion.div key={`${edu.degree}-${index}`} className="rounded-2xl border border-gray-700 bg-gray-900/60 p-6" variants={cardVariants} whileHover="hover">
-              <div className="mb-4 inline-flex rounded-xl border border-purple-500/30 bg-purple-500/10 p-3 text-purple-300">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-white">{edu.degree}</h3>
-              <p className="mt-2 bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent font-semibold">{edu.institute}</p>
-              <p className="mt-3 text-sm text-purple-300">{edu.duration}</p>
-              <p className="mt-4 text-gray-300">{edu.description}</p>
-            </motion.div>
-          ))}
-        </div>
-      );
-    }
-
-    if (currentVariant === "stacked") {
-      return (
-        <div className="space-y-6">
-          {educationData.map((edu, index) => (
-            <motion.div key={`${edu.degree}-${index}`} className="flex gap-4 rounded-2xl border border-gray-700 bg-gray-900/60 p-6" variants={cardVariants} whileHover="hover">
-              <div className="mt-1 h-4 w-4 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500" />
-              <div>
-                <h3 className="text-xl font-bold text-white">{edu.degree}</h3>
-                <p className="text-purple-300">{edu.institute}</p>
-                <p className="mt-2 text-sm text-gray-400">{edu.duration}</p>
-                <p className="mt-4 text-gray-300">{edu.description}</p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      );
-    }
-
-    if (currentVariant === "grid") {
-      return (
-        <div className="grid md:grid-cols-3 gap-6">
-          {educationData.map((edu, index) => (
-            <motion.div key={`${edu.degree}-${index}`} className="rounded-2xl border border-purple-500/20 bg-gradient-to-br from-gray-900 to-gray-800 p-5" variants={cardVariants} whileHover="hover">
-              <p className="text-xs uppercase tracking-[0.2em] text-purple-300">{edu.duration}</p>
-              <h3 className="mt-4 text-xl font-bold text-white">{edu.degree}</h3>
-              <p className="mt-2 text-purple-300">{edu.institute}</p>
-              <p className="mt-4 text-sm text-gray-300">{edu.description}</p>
-            </motion.div>
-          ))}
-        </div>
-      );
-    }
-
-    return (
-      <div className="grid md:grid-cols-2 gap-8 relative">
-        <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2 rounded-full bg-gradient-to-b from-transparent via-purple-500/30 to-transparent" />
-        {educationData.map((edu, index) => (
-          <motion.div key={`${edu.degree}-${index}`} className={`relative ${index % 2 === 0 ? "md:pr-10" : "md:pl-10"}`} variants={cardVariants} whileHover="hover">
-            <div className={`hidden md:block absolute top-6 ${index % 2 === 0 ? "right-0 translate-x-2" : "left-0 -translate-x-2"}`}>
-              <div className="relative">
-                <div className="h-4 w-4 animate-pulse rounded-full bg-gradient-to-r from-purple-500 to-indigo-500" />
-                <div className="absolute inset-0 h-4 w-4 animate-ping rounded-full bg-purple-500/30" />
-              </div>
-            </div>
-            <div className="relative flex h-full flex-col rounded-2xl border border-gray-700/50 bg-gradient-to-br from-gray-800/50 to-gray-900/50 p-6 shadow-xl shadow-purple-900/10">
-              <div className="flex items-start space-x-4">
-                <div className="rounded-xl border border-purple-500/20 bg-gradient-to-br from-purple-500/20 to-indigo-500/20 p-3 text-purple-400">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-xl font-bold text-white">{edu.degree}</h3>
-                  <p className="mt-1 bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text font-semibold text-transparent">{edu.institute}</p>
-                  <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-purple-500/20 bg-purple-500/10 px-3 py-1.5 text-xs font-semibold text-purple-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    {edu.duration}
-                  </span>
-                </div>
-              </div>
-              <p className="mt-4 text-sm leading-relaxed text-gray-300">{edu.description}</p>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    );
-  };
+  const educationData = [
+    ...(data?.length ? data : defaultPortfolioSettings.education),
+  ].sort((first, second) => {
+    const firstIsCurrent = /bsc|bachelor/i.test(first.degree);
+    const secondIsCurrent = /bsc|bachelor/i.test(second.degree);
+    return Number(secondIsCurrent) - Number(firstIsCurrent);
+  });
 
   return (
-    <motion.section id={id} className="relative overflow-hidden bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 px-4 py-20 sm:px-6 lg:px-8" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={containerVariants}>
-      <div className="absolute left-10 top-20 h-72 w-72 rounded-full bg-purple-500/10 blur-3xl" />
-      <div className="absolute bottom-20 right-10 h-96 w-96 rounded-full bg-indigo-500/10 blur-3xl" style={{ animationDelay: "1s" }} />
-      <div className="relative z-10 mx-auto max-w-7xl">
-        <SectionHeader badge="Academic Journey" titleWhite="My" titleGradient="Education" description="A continuous journey of learning and growth in computer science and engineering" className="mb-16 text-center" variants={headerVariants} />
-        {renderEducation()}
+    <section
+      id={id}
+      className={`${styles.body} relative w-full border-t border-[#343538]/40 bg-[#0d0e11] py-24 text-[#e3e2e6]`}
+    >
+      <div className="mx-auto max-w-7xl px-5 md:px-10 lg:px-16">
+        <div className="mb-16 flex flex-col items-start gap-2">
+          <div className="inline-flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-[#c8f252]" />
+            <span
+              className={`${styles.mono} text-xs font-semibold uppercase tracking-[0.08em] text-[#c8f252]`}
+            >
+              Academic Background
+            </span>
+          </div>
+          <h2
+            className={`${styles.display} text-4xl font-bold tracking-[-0.025em] text-white md:text-5xl`}
+          >
+            My Education
+          </h2>
+          <p className="mt-1 max-w-2xl text-[15px] leading-[1.625rem] text-[#c5c9b0]">
+            Formal engineering foundations that inform my systems thinking and
+            architectural approach.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {educationData.map((education, index) => {
+            const isCurrent = /bsc|bachelor/i.test(education.degree);
+            const Icon = isCurrent ? GraduationCap : History;
+            const tags = focusAreas[isCurrent ? 0 : 1];
+            const duration = education.duration
+              .replace(/\s*:\s*Completed/i, "")
+              .replace(/\s*-\s*/g, " – ");
+
+            return (
+              <article
+                key={`${education.degree}-${index}`}
+                className="flex flex-col justify-between rounded-3xl border border-[#343538]/60 bg-[#1f1f23]/60 p-6 backdrop-blur-xl transition-colors hover:border-[#c8f252]/40 md:p-10"
+              >
+                <div>
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#343538] bg-[#292a2d] text-[#c8f252]">
+                      <Icon aria-hidden="true" className="h-6 w-6" />
+                    </div>
+                    <span
+                      className={`${styles.mono} rounded-full border px-3 py-1 text-xs ${
+                        isCurrent
+                          ? "border-[#c8f252]/30 bg-[#c8f252]/10 font-semibold text-[#c8f252]"
+                          : "border-[#343538] bg-[#292a2d] text-[#e3e2e6]"
+                      }`}
+                    >
+                      {isCurrent ? "Currently Studying" : duration}
+                    </span>
+                  </div>
+                  <h3
+                    className={`${styles.display} mb-1 text-2xl font-bold leading-tight text-white`}
+                  >
+                    {education.degree}
+                  </h3>
+                  <p className="mb-4 text-sm font-semibold text-[#c8f252]">
+                    {education.institute}
+                  </p>
+                  <p className="mb-6 text-[13px] leading-[1.375rem] text-[#c5c9b0]">
+                    {education.description}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 border-t border-[#343538]/50 pt-4">
+                  {tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className={`${styles.mono} rounded-md bg-[#292a2d] px-2.5 py-1 text-xs text-[#e3e2e6]`}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
-    </motion.section>
+    </section>
   );
 };
 

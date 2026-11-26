@@ -1,181 +1,124 @@
-"use client";
-import { useState } from "react";
-import { ArrowUpRight, Code, Palette, PenTool, Smartphone, Globe, Layers } from "lucide-react";
-import { motion, Variants } from "framer-motion";
-import SectionHeader from "@/shared/SectionHeader";
+import {
+  CheckCircle2,
+  Code2,
+  Database,
+  Layers3,
+  ShoppingCart,
+} from "lucide-react";
+import PortfolioSectionHeading from "@/components/PortfolioSectionHeading";
+import styles from "@/components/PortfolioDesign.module.css";
 
 const services = [
   {
-    id: 1,
-    title: "Full Stack Web Development",
-    description: "Building scalable, high-performance web applications using modern technologies like MERN stack. From frontend to backend, I create complete solutions with seamless user experiences and robust architectures.",
-    icon: <Code className="w-6 h-6" />,
-    gradient: "from-blue-500 to-cyan-500"
+    title: "Frontend Development",
+    description:
+      "Building responsive, accessible, and lightning-fast interfaces using React, Next.js, and modern CSS frameworks with pixel perfection.",
+    icon: Code2,
+    points: [
+      "Component-Driven Architecture",
+      "Core Web Vitals Optimization",
+      "WCAG Accessible Interfaces",
+    ],
+    technologies: ["React", "Next.js 14", "Tailwind"],
   },
   {
-    id: 2,
-    title: "Mobile App React Native",
-    description: "Developing cross-platform mobile applications with React Native. Create stunning iOS and Android apps from a single codebase, ensuring native performance and beautiful UI/UX for mobile users.",
-    icon: <Smartphone className="w-6 h-6" />,
-    gradient: "from-purple-500 to-pink-500"
+    title: "Backend Development",
+    description:
+      "Developing secure, scalable backend architectures, RESTful & GraphQL APIs, robust authentication, and database engines.",
+    icon: Database,
+    points: [
+      "REST & GraphQL Endpoints",
+      "Relational & NoSQL Schemas",
+      "OAuth 2.0 & JWT Hardening",
+    ],
+    technologies: ["Node.js", "PostgreSQL", "Prisma"],
   },
   {
-    id: 3,
-    title: "React Maintainable Website",
-    description: "Crafting clean, maintainable React applications with best practices. Using component-based architecture, TypeScript, and modern state management to build scalable websites that are easy to update and extend.",
-    icon: <Layers className="w-6 h-6" />,
-    gradient: "from-indigo-500 to-blue-500"
+    title: "Full-Stack Development",
+    description:
+      "End-to-end engineered web applications, harmonizing slick frontend interactivity with resilient, observable cloud infrastructure.",
+    icon: Layers3,
+    points: [
+      "Unified Type Safety",
+      "Server-Side & Edge Execution",
+      "Automated CI/CD Pipelines",
+    ],
+    technologies: ["TypeScript", "Docker", "Vercel"],
   },
   {
-    id: 4,
-    title: "UI/UX Design",
-    description: "Designing intuitive and visually appealing interfaces that enhance user engagement. Creating user-centered designs with modern aesthetics, ensuring seamless navigation and optimal user experience.",
-    icon: <Palette className="w-6 h-6" />,
-    gradient: "from-pink-500 to-rose-500"
-  },
-  {
-    id: 5,
-    title: "Content Writing",
-    description: "Creating compelling technical documentation, blog posts, and web content. Writing clear, engaging content that communicates complex technical concepts to diverse audiences effectively.",
-    icon: <PenTool className="w-6 h-6" />,
-    gradient: "from-green-500 to-emerald-500"
-  },
-  {
-    id: 6,
-    title: "Web Development",
-    description: "Building responsive, modern websites that look great on any device. Implementing adaptive layouts, optimized performance, and ensuring cross-browser compatibility for seamless user experiences.",
-    icon: <Globe className="w-6 h-6" />,
-    gradient: "from-orange-500 to-amber-500"
+    title: "E-Commerce Solutions",
+    description:
+      "Designing custom digital storefronts with rapid checkout systems, inventory synchronization, and flexible merchant analytics.",
+    icon: ShoppingCart,
+    points: [
+      "Stripe & PayPal Integration",
+      "Inventory & Webhook Events",
+      "Custom Checkout Flows",
+    ],
+    technologies: ["Stripe", "Postgres", "Next.js"],
   },
 ];
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.2
-    }
-  }
-};
+const Services = ({ id }: { id: string }) => (
+  <section
+    id={id}
+    className={`${styles.body} relative w-full border-t border-[#343538]/40 bg-[#0d0e11]/50 py-24 text-[#e3e2e6]`}
+  >
+    <div className="mx-auto max-w-7xl px-5 md:px-10 lg:px-16">
+      <PortfolioSectionHeading
+        badge="Capabilities"
+        title="My Services"
+        description="Helping businesses and forward-thinking individuals transform ambitious ideas into robust, high-performance digital solutions."
+      />
 
-const itemVariants : Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 100,
-      damping: 15
-    }
-  },
-  hover: {
-    y: -5,
-    boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)"
-  }
-};
-
-const headerVariants : Variants = {
-  hidden: { opacity: 0, y: -20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 100,
-      damping: 10
-    }
-  }
-};
-
-const Services = ({ id }: { id: string }) => {
-  const [selected, setSelected] = useState<number | null>(null);
-
-  return (
-    <motion.section
-      id={id}
-      className="relative py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-gray-900 via-gray-950 to-gray-900 overflow-hidden"
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
-      variants={containerVariants}
-    >
-      {/* Animated background elements */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-      
-      <div className="max-w-7xl mx-auto relative z-10">
-        <SectionHeader
-          badge="What I Offer"
-          titleWhite="My"
-          titleGradient="Services"
-          description="Transforming ideas into exceptional digital experiences that inspire and engage your audience"
-          className="text-center mb-16"
-          variants={headerVariants}
-        />
-
-        <motion.div
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-          variants={containerVariants}
-        >
-          {services.map((service) => (
-            <motion.div
-              key={service.id}
-              variants={itemVariants}
-              whileHover="hover"
-              onClick={() => setSelected(selected === service.id ? null : service.id)}
-              className={`relative bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl border p-6 cursor-pointer transition-all duration-300 group overflow-hidden ${
-                selected === service.id ? "border-purple-500/50 shadow-xl shadow-purple-500/20" : "border-gray-700/50 hover:border-gray-600/50"
-              }`}
-              layout
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {services.map((service, index) => {
+          const Icon = service.icon;
+          return (
+            <article
+              key={service.title}
+              className="group flex flex-col justify-between rounded-3xl border border-[#343538]/60 bg-[#1f1f23]/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#c8f252]/40 md:p-8"
             >
-              {/* Gradient overlay on hover */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${service.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-300 rounded-2xl`}></div>
-              
-              <div className="relative z-10">
-                <div className="flex items-start gap-4">
-                  <div className={`p-3 rounded-xl bg-gradient-to-br ${service.gradient} text-white shadow-lg`}>
-                    {service.icon}
+              <div>
+                <div className="mb-6 flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#343538] bg-[#292a2d] text-[#c8f252] transition-transform group-hover:scale-110">
+                    <Icon className="h-6 w-6" />
                   </div>
-                  <div className="flex-1">
-                    <div className="flex justify-between items-start">
-                      <h3 className="text-lg font-bold text-white group-hover:text-purple-300 transition-colors duration-300">
-                        {service.title}
-                      </h3>
-                      <motion.div
-                        animate={selected === service.id ? { rotate: 45 } : { rotate: 0 }}
-                        transition={{ type: "spring", stiffness: 300 }}
-                      >
-                        <ArrowUpRight className={`w-5 h-5 transition-colors duration-300 ${
-                          selected === service.id ? "text-purple-400" : "text-gray-500 group-hover:text-gray-400"
-                        }`} />
-                      </motion.div>
-                    </div>
-                  </div>
+                  <span className={`${styles.mono} text-lg font-bold text-[#343538] transition-colors group-hover:text-[#c8f252]/80`}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
                 </div>
-
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{
-                    height: selected === service.id ? "auto" : 0,
-                    opacity: selected === service.id ? 1 : 0
-                  }}
-                  transition={{ duration: 0.3 }}
-                  className="overflow-hidden"
-                >
-                  <p className="text-gray-300 text-sm mt-3 pt-3 border-t border-gray-700/50 leading-relaxed">
-                    {service.description}
-                  </p>
-                </motion.div>
+                <h3 className={`${styles.display} mb-3 text-2xl font-bold leading-tight text-white`}>
+                  {service.title}
+                </h3>
+                <p className="mb-6 text-[13px] leading-[1.375rem] text-[#c5c9b0]">
+                  {service.description}
+                </p>
+                <ul className={`${styles.body} mb-6 space-y-2 text-xs text-[#e3e2e6]`}>
+                  {service.points.map((point) => (
+                    <li key={point} className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#c8f252]" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </motion.div>
-          ))}
-        </motion.div>
+              <div className="flex flex-wrap gap-1.5 border-t border-[#343538]/50 pt-4">
+                {service.technologies.map((technology) => (
+                  <span
+                    key={technology}
+                    className={`${styles.mono} rounded-md bg-[#292a2d] px-2 py-0.5 text-[10px] text-[#c5c9b0]`}
+                  >
+                    {technology}
+                  </span>
+                ))}
+              </div>
+            </article>
+          );
+        })}
       </div>
-    </motion.section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default Services;

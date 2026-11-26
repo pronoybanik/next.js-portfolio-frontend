@@ -1,322 +1,353 @@
 "use client";
 
-import React from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
-import { Mail, Phone, MapPin } from "lucide-react";
-import { motion, Variants } from "framer-motion";
+import { FormEvent, useEffect, useState } from "react";
+import {
+  ArrowUpRight,
+  Check,
+  Clock3,
+  Copy,
+  Mail,
+  Phone,
+  Send,
+} from "lucide-react";
+import PortfolioSectionHeading from "@/components/PortfolioSectionHeading";
+import styles from "@/components/PortfolioDesign.module.css";
 
-// Define form data structure
-interface FormData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  category: string;
+const emailAddress = "pronoybanik82@gmail.com";
+const phoneNumber = "01609520719";
+const whatsappUrl = "https://wa.me/8801609520719";
+const projectInterests = [
+  "Full-Stack App",
+  "Frontend Architecture",
+  "API & Backend",
+  "Consultation",
+];
+
+type FormStatus = {
   message: string;
-}
-
-const containerVariants: Variants = {
-  hidden: { opacity: 0, y: 80 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 60,
-      damping: 14,
-      staggerChildren: 0.18,
-    },
-  },
+  type: "success" | "error";
 };
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 30, scale: 0.97 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: "spring", stiffness: 80 },
-  },
-};
+const Contact = ({ id }: { id: string }) => {
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [clock, setClock] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+  const [formStatus, setFormStatus] = useState<FormStatus | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-const headerVariants: Variants = {
-  hidden: { opacity: 0, y: -30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 80, delay: 0.1 },
-  },
-};
-
-const ContactForm = ({ id }: { id: string }) => {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-    reset,
-  } = useForm<FormData>();
-
-  const onSubmit: SubmitHandler<FormData> = async (data) => {
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/contact`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        }
+  useEffect(() => {
+    const updateClock = () => {
+      setClock(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Dhaka",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        }).format(new Date()),
       );
+    };
+
+    updateClock();
+    const timer = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const toggleInterest = (interest: string) => {
+    setSelectedInterests((current) =>
+      current.includes(interest)
+        ? current.filter((item) => item !== interest)
+        : [...current, interest],
+    );
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(emailAddress);
+      setCopyStatus("Copied!");
+    } catch (error) {
+      console.error("Unable to copy the contact email:", error);
+      setCopyStatus("Copy failed");
+    }
+
+    window.setTimeout(() => setCopyStatus(""), 2000);
+  };
+
+  const submitContactForm = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setFormStatus(null);
+
+    try {
+      const form = event.currentTarget;
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+      if (!apiUrl) {
+        throw new Error("Contact form is not configured. Please email me directly.");
+      }
+
+      const formData = new FormData(form);
+      const fullName = String(formData.get("name") ?? "").trim();
+      const [firstName = "", ...lastNameParts] = fullName.split(/\s+/);
+      const response = await fetch(`${apiUrl}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName,
+          lastName: lastNameParts.join(" "),
+          email: formData.get("email"),
+          phone: phoneNumber,
+          category: selectedInterests.join(", "),
+          message: formData.get("message"),
+        }),
+      });
 
       const result = await response.json();
-
-      if (result?.success) {
-        alert(result.message || "Thank you for your message");
-        reset();
-      } else {
-        alert("Failed to send the message. Please try again.");
+      if (!response.ok || !result?.success) {
+        throw new Error(result?.message || "Failed to send your message.");
       }
+
+      form.reset();
+      setSelectedInterests([]);
+      setFormStatus({
+        message: result.message || "Message sent successfully.",
+        type: "success",
+      });
     } catch (error) {
-      console.error("Error:", error);
-      alert("An error occurred. Please try again later.");
+      console.error("Unable to submit the contact form:", error);
+      setFormStatus({
+        message:
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred. Please try again.",
+        type: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <motion.section
+    <section
       id={id}
-      className="relative  flex flex-col items-center justify-center px-4 pb-32 py-16 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 overflow-hidden"
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.3 }}
-      variants={containerVariants}
+      className={`${styles.body} relative w-full border-t border-[#343538]/40 bg-[#0d0e11] py-24 text-[#e3e2e6]`}
     >
-      {/* Animated background elements */}
-      <div className="absolute top-20 left-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-20 right-10 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+      <div className="mx-auto max-w-7xl px-5 md:px-10 lg:px-16">
+        <PortfolioSectionHeading
+          badge="Get In Touch"
+          title="Let’s Connect"
+          description="Have an idea, an exciting project, or an opportunity? Let’s discuss how we can build something meaningful together."
+        />
 
-      <SectionHeader
-        badge="Get In Touch"
-        titleWhite="Let's"
-        titleGradient="Connect"
-        description="Have a project in mind or just want to say hi? I'm always open to discussing new ideas, collaborations, or freelance opportunities."
-        className="text-center mb-16 relative z-10"
-        variants={headerVariants}
-      />
-
-      <motion.div
-        className="relative max-w-7xl mx-auto z-10 flex flex-col md:flex-row w-full space-y-12 md:space-y-0 md:space-x-12"
-        variants={containerVariants}
-      >
-        {/* Form Section */}
-        <motion.div
-          className="relative bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm w-full p-6 sm:p-8 rounded-2xl border border-gray-700/50 shadow-2xl shadow-purple-900/20"
-          variants={itemVariants}
-        >
-          {/* Gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-2xl pointer-events-none"></div>
-
-          <div className="relative z-10">
-            <h2 className="text-3xl sm:text-4xl md:text-2xl mb-4 font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400 text-center md:text-left">
-              Let&apos;s work together!
-            </h2>
-            <p className="text-gray-400 mb-6 text-center md:text-left text-sm sm:text-base">
-              I design and code beautifully simple things, and I love what I do.
-              Let&apos;s make something amazing together!
-            </p>
-            <form onSubmit={handleSubmit(onSubmit)}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <input
-                    type="text"
-                    placeholder="First name"
-                    {...register("firstName", {
-                      required: "First name is required",
-                    })}
-                    className={`w-full bg-gray-900/50 border text-gray-200 placeholder-gray-500 rounded-lg p-3 focus:outline-none focus:ring-2 transition-all duration-300 ${errors.firstName
-                        ? "border-red-500/50 focus:ring-red-500/50"
-                        : "border-gray-700/50 focus:ring-purple-500/50 focus:border-purple-500/50"
-                      }`}
-                  />
-                  {errors.firstName && (
-                    <p className="text-red-400 text-sm mt-1">
-                      {errors.firstName.message}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <input
-                    type="text"
-                    placeholder="Last name"
-                    {...register("lastName", {
-                      required: "Last name is required",
-                    })}
-                    className={`w-full bg-gray-900/50 border text-gray-200 placeholder-gray-500 rounded-lg p-3 focus:outline-none focus:ring-2 transition-all duration-300 ${errors.lastName
-                        ? "border-red-500/50 focus:ring-red-500/50"
-                        : "border-gray-700/50 focus:ring-purple-500/50 focus:border-purple-500/50"
-                      }`}
-                  />
-                  {errors.lastName && (
-                    <p className="text-red-400 text-sm mt-1">
-                      {errors.lastName.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <input
-                    type="email"
-                    placeholder="Email address"
-                    {...register("email", {
-                      required: "Enter a valid email address",
-                    })}
-                    className={`w-full bg-gray-900/50 border text-gray-200 placeholder-gray-500 rounded-lg p-3 focus:outline-none focus:ring-2 transition-all duration-300 ${errors.email
-                        ? "border-red-500/50 focus:ring-red-500/50"
-                        : "border-gray-700/50 focus:ring-purple-500/50 focus:border-purple-500/50"
-                      }`}
-                  />
-                  {errors.email && (
-                    <p className="text-red-400 text-sm mt-1">
-                      {errors.email.message}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <input
-                    type="tel"
-                    placeholder="Phone number"
-                    {...register("phone", {
-                      required: "Enter a valid 10-digit phone number",
-                    })}
-                    className={`w-full bg-gray-900/50 border text-gray-200 placeholder-gray-500 rounded-lg p-3 focus:outline-none focus:ring-2 transition-all duration-300 ${errors.phone
-                        ? "border-red-500/50 focus:ring-red-500/50"
-                        : "border-gray-700/50 focus:ring-purple-500/50 focus:border-purple-500/50"
-                      }`}
-                  />
-                  {errors.phone && (
-                    <p className="text-red-400 text-sm mt-1">
-                      {errors.phone.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="mb-4">
-                <select
-                  {...register("category", {
-                    required: "Please select a category",
-                  })}
-                  className={`w-full bg-gray-900/50 border text-gray-200 rounded-lg p-3 focus:outline-none focus:ring-2 transition-all duration-300 ${errors.category
-                      ? "border-red-500/50 focus:ring-red-500/50"
-                      : "border-gray-700/50 focus:ring-purple-500/50 focus:border-purple-500/50"
-                    }`}
-                >
-                  <option value="">Select a category</option>
-                  <option value="Technology">Portfolio Website</option>
-                  <option value="Health">E-commerce Website</option>
-                  <option value="Lifestyle">Learning/Tutoring Platform</option>
-                  <option value="Business">Job Board Website</option>
-                  <option value="Business">Blogging Platform</option>
-                  <option value="Business">
-                    SaaS Dashboard (Analytics/CRM/HRM/etc.)
-                  </option>
-                  <option value="Business">Real Estate Listing Website</option>
-                  <option value="Business">Forum/Community Website</option>
-                  <option value="Business">Event Management Website</option>
-                  <option value="Business">Travel Booking Website</option>
-                </select>
-                {errors.category && (
-                  <p className="text-red-400 text-sm mt-1">
-                    {errors.category.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="mb-6">
-                <textarea
-                  placeholder="Message"
-                  rows={4}
-                  {...register("message", { required: "Message is required" })}
-                  className={`w-full bg-gray-900/50 border text-gray-200 placeholder-gray-500 rounded-lg p-3 focus:outline-none focus:ring-2 transition-all duration-300 resize-none ${errors.message
-                      ? "border-red-500/50 focus:ring-red-500/50"
-                      : "border-gray-700/50 focus:ring-purple-500/50 focus:border-purple-500/50"
-                    }`}
-                ></textarea>
-                {errors.message && (
-                  <p className="text-red-400 text-sm mt-1">
-                    {errors.message.message}
-                  </p>
-                )}
-              </div>
-
-
-              <motion.button
-                className="group relative w-full px-4 py-2.5 sm:px-5 sm:py-3 text-sm sm:text-base font-semibold text-center text-white rounded-xl shadow-lg shadow-purple-500/30 cursor-pointer overflow-hidden bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 border border-purple-500/30"
-                whileHover={{ scale: 1.02, y: -2, boxShadow: "0 20px 40px -10px rgba(147, 51, 234, 0.5)" }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
-                <span className="relative flex items-center justify-center gap-2">
-                  {isSubmitting ? "Sending..." : "Send Message"}
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="flex flex-col gap-4 lg:col-span-5">
+            <div className="rounded-3xl border border-[#343538]/60 bg-[#1f1f23]/60 p-6 transition-colors hover:border-[#c8f252]/40">
+              <div className="mb-3 flex items-center justify-between">
+                <span className={`${styles.mono} text-xs font-semibold uppercase tracking-wider text-[#c8f252]`}>
+                  Direct Email
                 </span>
-              </motion.button>
+                <Mail className="h-5 w-5 text-[#c5c9b0]" />
+              </div>
+              <a
+                href={`mailto:${emailAddress}`}
+                className={`${styles.display} break-all text-xl font-bold text-white transition-colors hover:text-[#c8f252] md:text-2xl`}
+              >
+                {emailAddress}
+              </a>
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#343538]/40 pt-3">
+                <span className="text-xs text-[#c5c9b0]">
+                  Fast response within 24h
+                </span>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className={`${styles.mono} inline-flex items-center gap-1 rounded border border-[#343538]/60 bg-[#292a2d] px-2 py-1 text-xs text-[#c8f252] hover:underline`}
+                >
+                  {copyStatus === "Copied!" ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  {copyStatus || "Copy"}
+                </button>
+              </div>
+            </div>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between rounded-3xl border border-[#343538]/60 bg-[#1f1f23]/60 p-5 transition-colors hover:border-[#c8f252]/40"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#343538] bg-[#292a2d] text-[#c8f252]">
+                  <Phone className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className={`${styles.mono} text-[10px] uppercase text-[#c5c9b0]`}>
+                    WhatsApp
+                  </div>
+                  <div className={`${styles.display} text-lg font-bold text-white`}>
+                    {phoneNumber}
+                  </div>
+                </div>
+              </div>
+              <ArrowUpRight className="h-5 w-5 text-[#c5c9b0]" />
+            </a>
+
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                {
+                  label: "LinkedIn",
+                  name: "Pronoy Banik",
+                  href: "https://www.linkedin.com/in/pronoy-banik-1b5a3125a/",
+                },
+                {
+                  label: "GitHub",
+                  name: "pronoybanik",
+                  href: "https://github.com/pronoybanik",
+                },
+              ].map((profile) => (
+                <a
+                  key={profile.label}
+                  href={profile.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col justify-between rounded-2xl border border-[#343538]/60 bg-[#1f1f23]/60 p-4 transition-colors hover:border-[#c8f252]/40"
+                >
+                  <span className="mb-2 flex items-center justify-between">
+                    <span className={`${styles.mono} text-[10px] uppercase text-[#c5c9b0]`}>
+                      {profile.label}
+                    </span>
+                    <ArrowUpRight className="h-4 w-4 text-[#c5c9b0] transition-colors group-hover:text-[#c8f252]" />
+                  </span>
+                  <span className={`${styles.display} text-sm font-bold text-white transition-colors group-hover:text-[#c8f252]`}>
+                    {profile.name}
+                  </span>
+                </a>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between rounded-3xl border border-[#343538]/60 bg-[#1f1f23]/60 p-6">
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#343538] bg-[#292a2d] text-[#c8f252]">
+                  <Clock3 className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className={`${styles.display} text-sm font-bold text-white`}>
+                    Dhaka, Bangladesh
+                  </div>
+                  <div className={`${styles.mono} text-xs text-[#c5c9b0]`}>
+                    Timezone: UTC+6
+                  </div>
+                </div>
+              </div>
+              <span className={`${styles.mono} rounded-lg border border-[#343538] bg-[#292a2d] px-3 py-1.5 text-sm font-semibold text-[#c8f252]`}>
+                {clock || "Loading..."}
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-[#343538]/60 bg-[#1f1f23]/60 p-6 backdrop-blur-xl md:p-8 lg:col-span-7">
+            <div className="mb-6">
+              <h3 className={`${styles.display} mb-1 text-2xl font-bold text-white`}>
+                Start a Conversation
+              </h3>
+              <p className="text-[13px] leading-[1.375rem] text-[#c5c9b0]">
+                Fill out the form below or send me a direct inquiry.
+              </p>
+            </div>
+
+            <form className="space-y-4" onSubmit={submitContactForm}>
+              <fieldset>
+                <legend className={`${styles.mono} mb-2 text-xs uppercase text-[#c5c9b0]`}>
+                  Project Interest
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {projectInterests.map((interest) => {
+                    const selected = selectedInterests.includes(interest);
+                    return (
+                      <button
+                        key={interest}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => toggleInterest(interest)}
+                        className={`${styles.mono} rounded-full border px-3.5 py-1.5 text-xs transition-all ${
+                          selected
+                            ? "border-[#c8f252] bg-[#c8f252]/10 text-[#c8f252]"
+                            : "border-[#343538] bg-[#292a2d] text-[#e3e2e6] hover:border-[#c8f252]/50"
+                        }`}
+                      >
+                        {interest}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <label className={`${styles.mono} block text-xs uppercase text-[#c5c9b0]`}>
+                  Your Name
+                  <input
+                    name="name"
+                    placeholder="e.g. Alex Henderson"
+                    required
+                    className={`${styles.body} mt-1.5 w-full rounded-xl border border-[#343538] bg-[#0d0e11]/80 px-4 py-3 text-sm normal-case text-[#e3e2e6] placeholder:text-[#c5c9b0]/40 focus:border-[#c8f252] focus:outline-none focus:ring-1 focus:ring-[#c8f252]`}
+                  />
+                </label>
+                <label className={`${styles.mono} block text-xs uppercase text-[#c5c9b0]`}>
+                  Email Address
+                  <input
+                    name="email"
+                    type="email"
+                    placeholder="alex@company.com"
+                    required
+                    className={`${styles.body} mt-1.5 w-full rounded-xl border border-[#343538] bg-[#0d0e11]/80 px-4 py-3 text-sm normal-case text-[#e3e2e6] placeholder:text-[#c5c9b0]/40 focus:border-[#c8f252] focus:outline-none focus:ring-1 focus:ring-[#c8f252]`}
+                  />
+                </label>
+              </div>
+
+              <label className={`${styles.mono} block text-xs uppercase text-[#c5c9b0]`}>
+                Project Details
+                <textarea
+                  name="message"
+                  placeholder="Tell me about the goals, timeline, and scope of your upcoming project..."
+                  required
+                  rows={4}
+                  className={`${styles.body} mt-1.5 w-full resize-none rounded-xl border border-[#343538] bg-[#0d0e11]/80 px-4 py-3 text-sm normal-case text-[#e3e2e6] placeholder:text-[#c5c9b0]/40 focus:border-[#c8f252] focus:outline-none focus:ring-1 focus:ring-[#c8f252]`}
+                />
+              </label>
+
+              {formStatus && (
+                <p
+                  role="status"
+                  className={`text-sm ${
+                    formStatus.type === "success"
+                      ? "text-[#c8f252]"
+                      : "text-[#ffb4ab]"
+                  }`}
+                >
+                  {formStatus.message}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className={`${styles.mono} flex w-full items-center justify-center gap-2 rounded-xl bg-[#c8f252] py-4 text-sm font-bold uppercase tracking-wide text-[#546d00] shadow-[0_0_25px_rgba(200,242,82,0.3)] transition-all hover:scale-[1.01] hover:shadow-[0_0_35px_rgba(200,242,82,0.5)] active:scale-[0.99] disabled:cursor-wait disabled:opacity-70`}
+              >
+                {isSubmitting ? "Sending..." : "Send Message"}
+                {isSubmitting ? (
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#546d00] border-t-transparent" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+              </button>
             </form>
           </div>
-        </motion.div>
-
-        {/* Contact Info Section */}
-        <motion.div
-          className="flex flex-col items-center md:items-start space-y-6 w-full md:w-1/2"
-          variants={itemVariants}
-        >
-          <ContactInfo icon={Phone} title="Phone" value="+8801609520719" />
-          <ContactInfo
-            icon={Mail}
-            title="Email"
-            value="pronoybanik82@gmail.com"
-          />
-          <ContactInfo
-            icon={MapPin}
-            title="Address"
-            value="Dhaka, Bangladesh"
-          />
-        </motion.div>
-      </motion.div>
-    </motion.section>
+        </div>
+      </div>
+    </section>
   );
 };
 
-export default ContactForm;
-
-// Contact Info Component
-import { motion as m } from "framer-motion";
-import SectionHeader from "@/shared/SectionHeader";
-interface ContactInfoProps {
-  icon: React.ElementType;
-  title: string;
-  value: string;
-}
-
-const ContactInfo: React.FC<ContactInfoProps> = ({
-  icon: Icon,
-  title,
-  value,
-}) => (
-  <m.div
-    className="flex items-center space-x-4 lg:mt-44 md:mt-44 bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm p-5 rounded-xl border border-gray-700/50 hover:border-purple-500/50 transition-all duration-300 shadow-lg shadow-purple-900/10 w-full"
-    whileHover={{ scale: 1.05, y: -5, boxShadow: "0 10px 40px 0 rgba(147, 51, 234, 0.3)" }}
-    transition={{ type: "spring", stiffness: 300, damping: 15 }}
-  >
-    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white shadow-lg shadow-purple-500/30">
-      <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
-    </div>
-    <div className="text-center md:text-left flex-1">
-      <h4 className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1">{title}</h4>
-      <p className="text-white font-semibold text-sm sm:text-base">{value}</p>
-    </div>
-  </m.div>
-);
+export default Contact;

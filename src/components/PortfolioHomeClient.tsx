@@ -54,7 +54,9 @@ export default function PortfolioHomeClient({
   }
 
   if (!settings) {
-    return <p className="p-8 text-center text-slate-400">Loading portfolio...</p>;
+    return (
+      <p className="p-8 text-center text-slate-400">Loading portfolio...</p>
+    );
   }
 
   return (
@@ -70,8 +72,8 @@ export default function PortfolioHomeClient({
         data={settings.experience}
         variant={settings.sectionStyles.experience}
       />
-      <Services id="services" />
       <Projects id="projects" />
+      <Services id="services" />
       <Skill
         id="skills"
         data={settings.skills}

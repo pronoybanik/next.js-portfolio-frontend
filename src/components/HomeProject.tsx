@@ -1,126 +1,197 @@
 "use client";
 
-
-import ProductItem from "@/components/ProductItem";
+import Image from "next/image";
 import Link from "next/link";
 import { TProject } from "@/app/types/projectType";
-import { motion } from "framer-motion";
-import SectionHeader from "@/shared/SectionHeader";
+import PortfolioSectionHeading from "@/components/PortfolioSectionHeading";
+import styles from "@/components/PortfolioDesign.module.css";
 
+type HomeProjectProps = {
+  projects?: TProject[];
+  loadId: string;
+  loading?: boolean;
+  error?: boolean;
+};
 
-const containerVariants = {
-    hidden: { opacity: 0, y: 80 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: {
-            type: "spring",
-            stiffness: 60,
-            damping: 14,
-            staggerChildren: 0.18,
-        },
-    },
-} as const;
+const HomeProject = ({
+  projects = [],
+  loadId,
+  loading = false,
+  error = false,
+}: HomeProjectProps) => {
+  const featuredProjects = projects
+    .slice()
+    .sort((first, second) => {
+      const firstOrder = Number.isFinite(first.displayOrder)
+        ? Number(first.displayOrder)
+        : Number.MAX_SAFE_INTEGER;
+      const secondOrder = Number.isFinite(second.displayOrder)
+        ? Number(second.displayOrder)
+        : Number.MAX_SAFE_INTEGER;
 
-const headerVariants = {
-    hidden: { opacity: 0, y: -30 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: { type: "spring", stiffness: 80, delay: 0.1 },
-    },
-} as const;
+      if (firstOrder === Number.MAX_SAFE_INTEGER &&
+        secondOrder === Number.MAX_SAFE_INTEGER) return 0;
+      if (firstOrder === Number.MAX_SAFE_INTEGER) return 1;
+      if (secondOrder === Number.MAX_SAFE_INTEGER) return -1;
+      return secondOrder - firstOrder;
+    })
+    .slice(0, 3);
 
-const cardVariants = {
-    hidden: { opacity: 0, y: 40, scale: 0.97 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        transition: { type: "spring", stiffness: 80 },
-    },
-    hover: {
-        scale: 1.03,
-        boxShadow: "0 8px 32px 0 rgba(80, 0, 180, 0.18)",
-    },
-} as const;
+  return (
+    <section
+      id={loadId}
+      className={`${styles.body} relative w-full border-t border-[#343538]/40 bg-[#0d0e11] py-24 text-[#e3e2e6]`}
+    >
+      <div className="mx-auto max-w-7xl px-5 md:px-10 lg:px-16">
+        <PortfolioSectionHeading
+          badge="Portfolio"
+          title="My Recent Works"
+          description="Some of the projects I’ve designed, developed, and brought to life with precision engineering."
+          link={{ href: "/all-product", label: "View All Projects" }}
+        />
 
-const HomeProject = ({ projects, loadId, loading = false }: { projects: TProject[], loadId: string, loading?: boolean }) => {
-    return (
-        <motion.section
-            id={loadId}
-            className="relative  py-12 sm:py-16 px-4 sm:px-6 lg:px-8 min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 overflow-hidden"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            variants={containerVariants}
-        >
-            {/* Animated background elements */}
-            <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
-            <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }}></div>
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-3xl"></div>
-            
-            <SectionHeader
-                badge="Portfolio Showcase"
-                titleWhite="My"
-                titleGradient="Recent Works"
-                description="Transforming ideas into unique web projects that inspire and engage both you and your customers"
-                className="text-center mb-8 sm:mb-12 lg:mb-16 relative z-10"
-                variants={headerVariants}
-            />
+        {loading ? (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className={`animate-pulse rounded-3xl border border-[#343538]/60 bg-[#1f1f23]/60 p-8 ${
+                  item === 1
+                    ? "lg:col-span-7"
+                    : item === 2
+                      ? "lg:col-span-5"
+                      : "lg:col-span-12"
+                }`}
+              >
+                <div className="h-5 w-1/3 rounded bg-[#343538]" />
+                <div className="mt-5 h-8 w-2/3 rounded bg-[#343538]" />
+                <div className="mt-4 h-4 w-full rounded bg-[#292a2d]" />
+                <div className="mt-2 h-4 w-4/5 rounded bg-[#292a2d]" />
+                <div className="mt-8 h-40 rounded-2xl bg-[#292a2d]" />
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <p role="status" className="py-16 text-center text-[#c5c9b0]">
+            Projects are temporarily unavailable. Please try again later.
+          </p>
+        ) : featuredProjects.length ? (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+            {featuredProjects.map((project, index) => {
+              const categories = project.category
+                .split(/[|,]/)
+                .map((category) => category.trim())
+                .filter(Boolean);
+              const columnClass =
+                index === 0
+                  ? "lg:col-span-7"
+                  : index === 1
+                    ? "lg:col-span-5"
+                    : "lg:col-span-12";
+              const isWide = index === 2;
 
-            <motion.div
-                className="relative z-10 grid grid-cols-1 lg:grid-cols-2 max-w-7xl mx-auto gap-6 sm:gap-8"
-                variants={containerVariants}
-            >
-                {loading
-                    ? [1, 2, 3, 4].map((i) => (
-                        <ProductItem key={i} loading />
-                    ))
-                    : (projects && Array.isArray(projects))
-                        ? projects
-                            .slice()
-                            .reverse()
-                            .slice(0, 4)
-                            .map((project: TProject, idx: number) => (
-                            <motion.div
-                                key={project?._id}
-                                variants={cardVariants}
-                                whileHover="hover"
-                                initial="hidden"
-                                animate="visible"
-                                transition={{ delay: idx * 0.12 }}
-                            >
-                                <ProductItem projectData={project} />
-                            </motion.div>
-                        ))
-                        : null}
-            </motion.div>
-
-            <motion.div
-                className="relative z-10 flex justify-center mt-8 sm:mt-10 lg:mt-12"
-                initial="hidden"
-                animate="visible"
-                whileHover="hover"
-            >
-                <Link href="/all-product">
-                    <motion.button
-                        className="group relative w-60 px-5 py-3 text-base font-semibold text-center text-white rounded-xl shadow-lg shadow-purple-500/30 cursor-pointer overflow-hidden bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 border border-purple-500/30"
-                        whileHover={{ scale: 1.05, y: -2, boxShadow: "0 20px 40px -10px rgba(147, 51, 234, 0.5)" }}
-                        whileTap={{ scale: 0.98 }}
-                    >
-                        <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
-                        <span className="relative flex items-center justify-center gap-2">
-                            View All Projects
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                            </svg>
+              return (
+                <article
+                  key={project._id}
+                  className={`group overflow-hidden rounded-3xl border border-[#343538]/60 bg-[#1f1f23]/60 backdrop-blur-xl transition-colors hover:border-[#c8f252]/40 ${columnClass}`}
+                >
+                  <div
+                    className={`grid gap-6 p-6 md:p-8 ${
+                      isWide
+                        ? "items-center lg:grid-cols-12"
+                        : "grid-cols-1"
+                    }`}
+                  >
+                    <div className={isWide ? "lg:col-span-7" : ""}>
+                      <div className="mb-4 flex items-center justify-between gap-4">
+                        <span className={`${styles.mono} text-xs font-semibold uppercase tracking-wider text-[#c8f252]`}>
+                          {String(index + 1).padStart(2, "0")} {"// "}
+                          {categories[0] || "Featured Project"}
                         </span>
-                    </motion.button>
-                </Link>
-            </motion.div>
-        </motion.section>
-    );
+                        <span className={`${styles.mono} rounded-full bg-[#343538] px-2.5 py-0.5 text-[10px] text-[#e3e2e6]`}>
+                          {project.isActive ? "Active" : "Featured"}
+                        </span>
+                      </div>
+                      <h3 className={`${styles.display} mb-2 text-2xl font-bold tracking-tight text-white transition-colors group-hover:text-[#c8f252]`}>
+                        {project.title}
+                      </h3>
+                      <p className="mb-6 line-clamp-3 text-[15px] leading-[1.625rem] text-[#c5c9b0]">
+                        {project.content}
+                      </p>
+                      <div className="mb-6 flex flex-wrap gap-2">
+                        {(categories.length ? categories : ["Full-Stack"]).map(
+                          (category) => (
+                            <span
+                              key={category}
+                              className={`${styles.mono} rounded-lg border border-[#343538]/80 bg-[#292a2d] px-3 py-1 text-xs text-[#e3e2e6]`}
+                            >
+                              {category}
+                            </span>
+                          ),
+                        )}
+                      </div>
+                    </div>
+
+                    <Link
+                      href={`/project/${project._id}`}
+                      aria-label={`View ${project.title} project details`}
+                      className={`group/image relative block h-56 overflow-hidden rounded-2xl border border-[#343538]/70 bg-[#0d0e11] ${
+                        isWide ? "lg:col-span-5 lg:h-full lg:min-h-64" : ""
+                      }`}
+                    >
+                      <Image
+                        src={project.image || "/fallback-image.jpg"}
+                        alt={project.title}
+                        fill
+                        sizes={
+                          isWide
+                            ? "(max-width: 1024px) 100vw, 40vw"
+                            : "(max-width: 1024px) 100vw, 50vw"
+                        }
+                        className="object-cover transition-transform duration-500 group-hover/image:scale-[1.03]"
+                      />
+                    </Link>
+                  </div>
+
+                  <div className={`${styles.mono} flex flex-wrap items-center justify-between gap-3 border-t border-[#343538]/50 bg-[#292a2d]/40 px-6 py-4 md:px-8`}>
+                    <span className="text-xs text-[#c5c9b0]">
+                      {categories[0] || "Full-Stack Project"}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      {project.frontEndGitLink && (
+                        <a
+                          href={project.frontEndGitLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="py-1 text-xs text-[#e3e2e6] transition-colors hover:text-[#c8f252]"
+                        >
+                          Source Code ↗
+                        </a>
+                      )}
+                      {project.liveLink && (
+                        <a
+                          href={project.liveLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-lg bg-[#c8f252] px-3 py-1.5 text-xs font-bold text-[#546d00] transition-shadow hover:shadow-[0_0_15px_rgba(200,242,82,0.3)]"
+                        >
+                          Live Demo ↗
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p role="status" className="py-16 text-center text-[#c5c9b0]">
+            There are currently no projects to display.
+          </p>
+        )}
+      </div>
+    </section>
+  );
 };
 
 export default HomeProject;
