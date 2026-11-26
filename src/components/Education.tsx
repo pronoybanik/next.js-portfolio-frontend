@@ -20,8 +20,6 @@ const focusAreas = [
 ];
 
 const Education = ({ id, data }: EducationProps) => {
-  console.log(data);
-
   const educationData = [
     ...(data?.length ? data : defaultPortfolioSettings.education),
   ].sort((first, second) => {

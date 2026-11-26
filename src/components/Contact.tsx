@@ -95,15 +95,33 @@ const Contact = ({ id }: { id: string }) => {
           firstName,
           lastName: lastNameParts.join(" "),
           email: formData.get("email"),
-          phone: phoneNumber,
-          category: selectedInterests.join(", "),
+          phone: String(formData.get("phone") ?? "").trim(),
+          category: selectedInterests.join(", ") || "General inquiry",
           message: formData.get("message"),
         }),
       });
 
-      const result = await response.json();
+      let result: { success?: boolean; message?: string } = {};
+      try {
+        const responseBody: unknown = await response.json();
+        if (typeof responseBody === "object" && responseBody !== null) {
+          if ("success" in responseBody && typeof responseBody.success === "boolean") {
+            result.success = responseBody.success;
+          }
+          if ("message" in responseBody && typeof responseBody.message === "string") {
+            result.message = responseBody.message;
+          }
+        }
+      } catch {
+        if (response.ok) {
+          throw new Error("The contact service returned an invalid response. Please try again.");
+        }
+      }
+
       if (!response.ok || !result?.success) {
-        throw new Error(result?.message || "Failed to send your message.");
+        throw new Error(
+          result.message || "Unable to send your message right now. Please email me directly.",
+        );
       }
 
       form.reset();
@@ -300,6 +318,18 @@ const Contact = ({ id }: { id: string }) => {
                     name="email"
                     type="email"
                     placeholder="alex@company.com"
+                    required
+                    className={`${styles.body} mt-1.5 w-full rounded-xl border border-[#343538] bg-[#0d0e11]/80 px-4 py-3 text-sm normal-case text-[#e3e2e6] placeholder:text-[#c5c9b0]/40 focus:border-[#c8f252] focus:outline-none focus:ring-1 focus:ring-[#c8f252]`}
+                  />
+                </label>
+                <label className={`${styles.mono} block text-xs uppercase text-[#c5c9b0] md:col-span-2`}>
+                  Mobile Number
+                  <input
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="+880 1XXX-XXXXXX"
                     required
                     className={`${styles.body} mt-1.5 w-full rounded-xl border border-[#343538] bg-[#0d0e11]/80 px-4 py-3 text-sm normal-case text-[#e3e2e6] placeholder:text-[#c5c9b0]/40 focus:border-[#c8f252] focus:outline-none focus:ring-1 focus:ring-[#c8f252]`}
                   />
