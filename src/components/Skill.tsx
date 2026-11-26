@@ -91,9 +91,9 @@ const Skill = ({
                         <span className={`${styles.mono} min-w-0 truncate text-xs font-medium text-[#e3e2e6]`}>
                           {skill.name}
                         </span>
-                        <span className={`${styles.mono} ml-auto shrink-0 text-[10px] text-[#c5c9b0]`}>
+                        {/* <span className={`${styles.mono} ml-auto shrink-0 text-[10px] text-[#c5c9b0]`}>
                           {skill.level}
-                        </span>
+                        </span> */}
                       </div>
                     ))}
                   </div>
